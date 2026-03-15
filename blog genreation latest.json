@@ -1,0 +1,206 @@
+{
+  "name": "blog genreation latest",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "blog-generation",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1152,
+        48
+      ],
+      "id": "7ee0794f-b981-4139-8cef-1bdfb8d4320c",
+      "name": "Webhook",
+      "webhookId": "2dc44e63-e009-43a3-b1c7-2cea28d1636a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "faf962a1-a07d-40f1-83c6-da76b40be810",
+              "name": "body.topic",
+              "value": "={{ $json.body.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "f66290ad-be0e-4d79-b26c-a34e174cbb26",
+              "name": "body.keywords",
+              "value": "={{ $json.body.keywords }}",
+              "type": "string"
+            },
+            {
+              "id": "739b9020-af08-4c0f-8828-188f9bfc24f0",
+              "name": "body.tone",
+              "value": "={{ $json.body.tone }}",
+              "type": "string"
+            },
+            {
+              "id": "82844ef3-5cf8-44d7-8ca5-1a94c6f93acd",
+              "name": "body.length",
+              "value": "={{ $json.body.length }}",
+              "type": "string"
+            },
+            {
+              "id": "f7d3dc8a-7667-4580-b091-6b45e0c2bab0",
+              "name": "body.company",
+              "value": "={{ $json.body.company }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -928,
+        48
+      ],
+      "id": "5695bdfe-fa4c-4dd5-b879-4c988f8141c1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "html": "={{ $('genrate html template').item.json.content.parts[0].text }}"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        48
+      ],
+      "id": "b71856ca-93b4-4d04-9acb-77cdd82a04db",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional SEO blog writer.\n\nGenerate a high-quality, engaging, and SEO-optimized blog article based on the inputs below.\n\nInputs:\nTopic: {{ $json.body.topic }}\nKeywords: {{ $json.body.keywords }}\nTone: {{ $json.body.tone }}\nLength: {{ $json.body.length }}\nCompany Name: {{ $json.body.company }}\n\nInstructions:\n\n1. Write exactly {{ $json.body.length }} words (±5% maximum).\n2. Use the provided keywords naturally and ensure they appear exactly 3 times total in the entire blog (not more, not less).\n3. Maintain a consistent {{ $json.body.tone }} tone throughout.\n4. Write a strong, engaging introduction that hooks the reader.\n5. Create 5–7 well-structured sections with clear headings.\n6. Add bullet points where useful to improve readability.\n7. Include a “Key Takeaways” section summarizing the main points.\n8. Add an FAQ section with exactly 3 relevant questions and detailed answers.\n9. Write a compelling and persuasive conclusion.\n10. Subtly align the content with {{ $json.body.company }} without sounding overly promotional.\n11. Ensure the blog feels natural, human-written, and authoritative.\n12. Keep paragraphs clean and readable.\n13. Do NOT use HTML.\n14. Do NOT use markdown formatting.\n15. Return ONLY the final blog text content.\n\nMake the content insightful, practical, and engaging while maintaining professional clarity."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        48
+      ],
+      "id": "ae1fc1ca-7a53-4fcd-8610-62f4a2393122",
+      "name": "genrate the blog",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A4Z9Ep94N1FLc6ht",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional blog writer and HTML template designer.\n\nGenerate a complete, production-ready HTML blog page.\n\nInputs:\nBlog Content: {{ $json.content.parts[0].text }}\nBlog Title: {{ $json.blogTitle }}\nKeywords: {{ $json.keywords }}\ncompany: \n\nRequirements:\n\n1. Content must be maximum 700 words.\n2. Use the provided keywords only 3 times total in the entire article.\n3. Title must sound professional and premium.\n4. Company name is \"Elite Associate\".\n5. Create a clean, modern, real website-style blog layout.\n6. Use a centered container with max-width between 700px–800px.\n7. Use ONLY inline CSS (no internal or external styles).\n8. Use web-safe fonts (Arial, Helvetica, sans-serif).\n9. Add meta charset and viewport tags.\n10. Add a professional CTA section before footer.\n11. Add a professional footer with:\n    - Company name\n    - Copyright\n    - Simple social links text\n    - Location: Nagpur, India\n12. Make it look premium like a real business website blog.\n13. Use soft shadows, subtle borders, and proper spacing.\n14. Do NOT use markdown.\n15. Do NOT explain anything.\n16. Return ONLY valid HTML starting with <!DOCTYPE html> and ending with </html>.\n\nStructure:\n\n- <!DOCTYPE html>\n- <html>\n- <head> (meta charset + viewport + SEO title)\n- <body>\n   - Dark header bar with \"ELITE ASSOCIATE\"\n   - Blog Title\n   - Meta row (date + read time + author)\n   - Divider\n   - Blog Content (formatted with proper paragraphs and headings)\n   - Highlighted Key Takeaways section\n   - Professional CTA box\n   - Professional Footer\n\nEnsure the blog content is properly structured into HTML paragraphs and headings.\nMake the layout elegant, business-class, and responsive.\nReturn only the complete HTML document."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -256,
+        48
+      ],
+      "id": "0457b69a-2b4b-4390-b096-d8f5636ba6a1",
+      "name": "genrate html template",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VIKGbLc72kA6DIxY",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "genrate the blog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "genrate the blog": {
+      "main": [
+        [
+          {
+            "node": "genrate html template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "genrate html template": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "39cb8a39-90d5-40d6-aadb-cb6c2ba2c1e7",
+  "meta": {
+    "instanceId": "93e98889dfb272df4b91862aba5742107b8a408a206027c2917842b412501c48"
+  },
+  "id": "0YQlpz9oa8el0_f9Mha80",
+  "tags": []
+}
